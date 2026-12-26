@@ -29,6 +29,8 @@ that slot) instead of falling back to the T-Rex. New models get new codes from n
   label colour darkened from `#79c2de` to `#4a9fc2` — the old one was ~2:1 on white.
 - **Emoji → SVG icons** (`ui/icons.tsx`), per the no-emoji convention; also renders the
   same on every OS.
+  The sidebar toggle's `public/image/3dBuilder/arrow.png` became an SVG chevron and the
+  unused image was deleted afterwards.
 - **Accessibility.** Dialogs move focus in, trap Tab, close on Esc and return focus to
   the opener; sidebar items can be placed from the keyboard (Enter/Space drops the shape
   in the middle of the view); toolbar is a `role="toolbar"` with pressed/expanded states
