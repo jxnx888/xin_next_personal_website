@@ -56,6 +56,19 @@ Models are generated, not downloaded — no third-party characters on a public s
    (`engine/constants.ts`). Never reuse a code for a different model — saves store it.
 4. Add `magicBox.shapes.<name>` to both `messages/en.json` and `zh.json`.
 
+## Seasonal features
+
+Anything shown only part of the year follows the Christmas pattern (ARCHITECTURE,
+"Seasonal features"):
+
+- Decide **in the browser** with a `useSyncExternalStore` hook whose server snapshot is
+  "off" — never with a server-side date check on a static page.
+- Keep the window and its helpers pure in `lib/seasonal/` with tests; to move the
+  Christmas dates, change `CHRISTMAS_SEASON` only.
+- Promotion on shared pages stays light (no Three.js, no large images), is dismissible,
+  and remembers the dismissal per season year.
+- Provide a preview switch (`?xmas=1`) so it can be checked out of season.
+
 ## Adding a top-nav item
 
 Add it to `lib/constants/menuData.ts` (renumber `id`s) and add the label key to **both**

@@ -1,0 +1,101 @@
+/* Site dark theme tokens, plus a few festive accents defined once on .card. */
+.card {
+  --xp-gold: #ffd166;
+  --xp-green: #2fb36a;
+  --xp-green-dark: #1f8a4c;
+  --xp-trunk: #8a5a2b;
+  --xp-glow: rgba(255, 209, 102, 0.25);
+  --xp-shadow: rgba(0, 0, 0, 0.45);
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  gap: 14px;
+  width: 340px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px var(--xp-shadow), 0 0 0 1px var(--xp-glow);
+  color: var(--text);
+  /* Arrives a moment after the page, so it doesn't compete with the hero. */
+  animation: xpIn 0.5s ease-out 1.2s both;
+}
+
+@media (max-width: 767px) {
+  .card { left: 12px; right: 12px; bottom: 12px; width: auto; }
+}
+
+.tree { width: 56px; height: 64px; flex-shrink: 0; }
+.star { fill: var(--xp-gold); filter: drop-shadow(0 0 3px var(--xp-glow)); }
+.leaf { fill: var(--xp-green); }
+.leaf:nth-child(3n) { fill: var(--xp-green-dark); }
+.light { fill: var(--xp-gold); animation: xpTwinkle 1.8s ease-in-out infinite; }
+.trunk { fill: var(--xp-trunk); }
+
+.body { flex: 1; min-width: 0; padding-right: 14px; }
+
+.label {
+  color: var(--xp-gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title { margin-top: 2px; font-size: 16px; font-weight: 700; }
+
+.text {
+  margin: 4px 0 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cta {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--xp-gold);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover { filter: brightness(1.08); }
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover { color: var(--text); }
+
+.card :focus-visible { outline: 2px solid var(--xp-gold); outline-offset: 2px; }
+
+@keyframes xpIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes xpTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  .light { animation: none; }
+}

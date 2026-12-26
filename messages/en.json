@@ -1,6 +1,7 @@
 {
   "HOME": "Home",
   "PROJECTS": "Projects",
+  "CHRISTMAS": "Christmas",
   "GAMES": "Games",
   "ABOUT_ME": "About Me",
   "CONTACT": "Contact",
@@ -196,6 +197,60 @@
       "hint": "Magic Box works best in landscape mode"
     },
     "restoring": "Restoring your scene…"
+  },
+  "christmasTree": {
+    "metaTitle": "Particle Christmas Tree",
+    "metaDescription": "An interactive particle Christmas tree built with Three.js — hang your own photos on it and send it to someone with a personal greeting.",
+    "defaultTitle": "Merry Christmas",
+    "defaultMessage": "Wishing you a warm and bright holiday season.",
+    "to": "To {name}",
+    "from": "— {name}",
+    "hint": "Drag to rotate · Hover to stir the needles · Space to burst",
+    "hintTouch": "Drag to rotate · Pinch to zoom",
+    "tools": {
+      "label": "Tree tools",
+      "burst": "Burst",
+      "gather": "Gather",
+      "photos": "Photos",
+      "card": "Make a card",
+      "screenshot": "Save image",
+      "makeOwn": "Make your own"
+    },
+    "close": "Close",
+    "photos": {
+      "title": "Photo baubles",
+      "add": "Add photos",
+      "remove": "Remove photo {n}",
+      "clear": "Remove all",
+      "limit": "Up to {max} photos",
+      "note": "Photos stay in this browser. They are never uploaded and are not part of the share link.",
+      "notImage": "That file isn't an image",
+      "tooLarge": "Images must be under 15 MB",
+      "storageFull": "Couldn't save the photos in this browser — they'll be gone after you leave"
+    },
+    "card": {
+      "title": "Make a card",
+      "to": "To",
+      "msg": "Message",
+      "from": "From",
+      "toPlaceholder": "Their name",
+      "msgPlaceholder": "Your wishes…",
+      "fromPlaceholder": "Your name",
+      "link": "Share link",
+      "copy": "Copy link",
+      "copied": "Link copied!",
+      "copyFailed": "Couldn't copy — select the link and copy it",
+      "note": "The link carries your greeting only — photos stay on this device."
+    },
+    "screenshotSaved": "Image saved!",
+    "noWebgl": "Your browser can't display WebGL, so the tree can't be shown here.",
+    "promo": {
+      "label": "Christmas special",
+      "title": "Merry Christmas!",
+      "body": "I built a particle Christmas tree — hang your photos on it and send it to someone.",
+      "cta": "Light it up",
+      "close": "Close"
+    }
   },
   "contact": {
     "topTitle": ["Want to contact Xin Ning", "Here are a few ways to get in touch with me"],

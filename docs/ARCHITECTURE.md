@@ -126,6 +126,9 @@ Screenshots live in `public/image/games/` as compressed `.webp` (≤ ~200 KB eac
 - Top nav items: `lib/constants/menuData.ts`, labels are keys in `messages/*.json`.
   `Navigation.tsx` highlights only the **longest** matching route, so a nested item
   (`/projects/roblox` → Games) doesn't also light up its parent (Projects).
+- Seasonal items: `seasonalMenu()` in `menuData.ts` adds the Christmas entry during the
+  season (see "Seasonal features" below). It is merged into the same list the
+  active-route check uses, so the nested-route rule above still holds.
 - Projects-page side menu: `components/projects/ScrollMenu.tsx`. Items come from
   `projects/page.tsx` (`Roblox` first, then one per career); each key maps to an element
   `id` with spaces stripped.
@@ -201,6 +204,33 @@ so an idle page draws nothing.
 
 ---
 
+## Seasonal features
+
+The Christmas tree page (`/projects/christmas-tree`) exists all year. What is seasonal
+is only its promotion: a card on the home page (`components/seasonal/ChristmasPromo`)
+and a nav entry, both shown from **Dec 18 to Jan 2 in the visitor's local time**
+(`lib/seasonal/christmas.ts`).
+
+- The decision is made **in the browser** (`useChristmasSeason`, a
+  `useSyncExternalStore` that is always `false` on the server). The home page is
+  statically built, so a server-side date check would freeze at deploy time — and the
+  server's UTC clock is a day off for half the world.
+- Both entries render nothing in the static HTML and appear right after hydration, so
+  there is no hydration mismatch and no layout shift in the hero.
+- The home card never loads Three.js: it is an SVG + CSS tree. The particle scene only
+  loads on the tree page itself.
+- Closing the card stores `xmas_promo_dismissed_<seasonYear>` in localStorage; the
+  season year is the December it starts in, so the card returns next year.
+- `?xmas=1` / `?xmas=0` force the season on / off for the current tab (kept in
+  sessionStorage), for checking it outside December.
+
+The tree page's greeting travels in the URL (`?to=&msg=&from=`), read on the client so
+the page stays static; values are cleaned, capped and rendered as text only. Photos
+never leave the browser (centre-cropped JPEGs in localStorage) and are not part of the
+link.
+
+---
+
 ## File map
 
 ```
@@ -225,6 +255,7 @@ app/
     projects/roblox/           Roblox games page (Server + RobloxGamesClient)
     projects/magic-box/        Magic Box Three.js app — engine/ (Three.js, tests) + ui/
     projects/decal_splatter/   Decal Splatter Three.js app
+    projects/christmas-tree/   Particle Christmas tree — engine/ (TreeEngine, shapes, share link, photos; tests)
     blog/page.tsx              Blog list (Server)
     blog/[id]/page.tsx         Blog detail (Server) — JSON-LD + BreadcrumbList
     blog/[id]/opengraph-image.tsx   Dynamic per-post OG image
@@ -243,12 +274,14 @@ components/
   projects/                    ProjectCard, ScrollMenu
   resume/MobilePdfViewer.tsx
   ui/                          GlowButton, SectionCard, GridBackground, SectionHeader
+  seasonal/                    useChristmasSeason (client-only date check), ChristmasPromo (home card)
 
 lib/
   utils/serverData.ts          fs.readFileSync helpers + Notion/JSON branch
   utils/notionBlog.ts          Notion API → notion-to-md → marked → highlight.js
   utils/blogUtils.ts           Client-side blog cache (Promise cache) + AbortSignal
-  constants/menuData.ts        Nav items
+  constants/menuData.ts        Nav items + seasonalMenu()
+  seasonal/christmas.ts        Season window, season year, ?xmas= preview (pure, tested)
   hooks/useTypewriter.ts
   types/projects.ts            Project, Career, ProjectsData, ProjectsResponse
   types/blog.ts                BlogPost, TagCount, TocHeading
@@ -258,6 +291,7 @@ lib/
 i18n/config.ts + request.ts   next-intl locales + request config
 proxy.ts                      Locale routing (/en, /zh) — renamed from middleware.ts in Next 16
 eslint.config.mjs             ESLint flat config (`next lint` was removed in Next 16)
+vitest.config.mts             Vitest — only the `@/` alias (mirrors tsconfig paths)
 messages/en.json + zh.json    UI strings — keys must stay 1:1
 public/mock/*.json            Content data — projects(.CN), robloxGames(.CN), blogEN/blogCN
 public/models/stl/ascii/      STL models for Three.js pages (binary STL despite the folder name)
