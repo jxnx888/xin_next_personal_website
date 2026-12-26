@@ -43,6 +43,28 @@ effect focuses the first input itself instead.
 (0,1,0) and blew every button's font-size up to the page default. Resets in
 `MagicBox.module.css` go through `:where(.root)` so they have zero specificity.
 
+## Photo ornaments: neither sprites nor flat discs
+
+On the Christmas tree, a camera-facing `Sprite` bauble kept facing the viewer when the
+tree turned (it looked pasted on), and a flat disc facing outward turned into a thin
+sliver at the sides. What reads as an ornament from every angle is a ball: the photo is
+projected onto its outward hemisphere in `BAUBLE_FRAG`, and the ball is posed along the
+cone's slope (`surfacePose`), hook towards the tip. Check orientation with an
+asymmetric test image ("UP" + arrow), and check side-on views, not just the front.
+
+## Vitest does not read tsconfig `paths`
+
+A test importing a module that uses `@/…` failed with "Cannot find package
+'@/lib/…'": Vitest resolves imports through Vite, which ignores tsconfig `paths`.
+`vitest.config.mts` declares the same `@` alias — keep the two in step.
+
+## A `<label>` must not wrap a button
+
+The tree page's share-link `<label>` wrapped both the input and its "Copy link" button,
+so the input's accessible name became "Share link Copy link" (and a button inside a
+label is invalid HTML). Use `<label htmlFor>` when a control sits next to other
+interactive elements.
+
 ## Three.js HeroWave theme toggle
 
 HeroWave uses two separate effects: `[]` for setup (creates WebGL renderer once), `[theme]`

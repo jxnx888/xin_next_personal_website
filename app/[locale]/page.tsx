@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getServerProjectsData, getServerRobloxGames } from '@/lib/utils/serverData';
 import HomeClient from './HomeClient';
+import ChristmasPromo from '@/components/seasonal/ChristmasPromo';
 import type { Locale } from '@/i18n/config';
 import type { ProjectsData } from '@/lib/types/projects';
 import type { RobloxGamesData } from '@/lib/types/games';
@@ -90,6 +91,8 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
       <HomeClient robloxGames={robloxGames} stats={stats} />
+      {/* Shows itself only during the Christmas season, decided in the browser */}
+      <ChristmasPromo />
     </>
   );
 }

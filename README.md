@@ -27,6 +27,7 @@ Live at **[www.ning-xin.com](https://www.ning-xin.com)**.
 | `/projects/roblox` | Roblox games — Spinning Slayers, Spinning Survivors |
 | `/projects/magic-box` | Magic Box — interactive 3D builder |
 | `/projects/decal_splatter` | Luggage Decal Splatter — Three.js decal customizer |
+| `/projects/christmas-tree` | Particle Christmas tree — photo baubles, shareable greeting link; promoted on the home page and nav each December |
 | `/blog` | Blog list with tag filtering + search |
 | `/blog/[id]` | Blog post detail |
 | `/resume` | PDF resume viewer |

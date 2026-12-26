@@ -6,6 +6,49 @@ change.
 
 ---
 
+## 2026-12-25 — Particle Christmas tree, promoted each December
+
+New page `/projects/christmas-tree`: a GPU particle tree (needles, ornaments, gold
+garlands, a star, falling snow) that the pointer stirs and that bursts into a cloud and
+gathers back (button or Space). Visitors can hang up to eight of their own photos as
+baubles and write a greeting that travels in a share link — "make a tree for someone",
+the reason these trees go viral every year.
+
+- **Seasonal promotion, not a seasonal page.** From Dec 18 to Jan 2 (visitor's local
+  date) the home page shows a dismissible corner card and the nav gains a "Christmas"
+  entry. The check runs in the browser because the home page is static — see
+  ARCHITECTURE, "Seasonal features". A modal was rejected: it interrupts, and Google
+  penalises intrusive interstitials on mobile.
+- **Privacy:** photos are cropped to small JPEGs and kept in localStorage only; the
+  share link carries the greeting text, never photos. Greeting values are cleaned
+  (control/bidi characters stripped, length-capped) and rendered as text.
+- **Photo baubles are glossy 3D balls** (radius 0.54 — about 11 % of the tree's height —
+  for up to three photos, then gently smaller as more go on, 0.38 at eight)
+  with the photo printed over the whole outward hemisphere, edged by a gold band at the
+  equator, plus a gold cap and hook. The photo is laid out by angle from the front
+  (azimuthal equidistant) in a small shader: a straight projection along +Z smeared it
+  near the equator. They turn with the tree: the photo wraps round the curve at the side and the
+  plain coloured ball shows from behind. Two earlier versions were rejected in review —
+  a camera-facing sprite looked pasted on when the tree turned, and a flat medallion
+  became a sliver side-on. The balls write depth, so needles behind are hidden and
+  needles in front glow over them. Each leans with the tree — hook along the slope
+  towards the tip, photo along the surface normal (`surfacePose`) — rather than hanging
+  plumb beside a slanted surface. They rest on the outside of the foliage (centre
+  0.1 inside the cone surface): on the surface plus an offset they floated free of the
+  tree, and at 75 % of the radius they looked swallowed by it.
+- **Framing:** the page measures the greeting and toolbar and the engine fits the tree
+  into the band between them (camera distance + view offset), so the star never sits on
+  the text, whatever the screen shape or message length.
+- **Engine:** `TreeEngine` follows the Magic Box pattern (plain class outside React);
+  all particle animation is in shaders, the CPU only advances uniforms. Fewer particles
+  on phones; calmer motion under prefers-reduced-motion; `THREE.Timer` (Clock is
+  deprecated in r185) paused with the tab.
+- `vitest.config.mts` added for the `@/` alias (PITFALLS). Tests: 64 (season window,
+  share link, particle shapes, seasonal menu).
+- Phase 2 (hand gestures, HeroWave dress-up) and a projects-page card are in ROADMAP.
+
+---
+
 ## 2026-11-20 — Magic Box: original cartoon models replace the Pokémon
 
 The six Pokémon STLs (fan-made models of Pikachu, Bulbasaur, …) were recognisable
@@ -29,6 +72,8 @@ that slot) instead of falling back to the T-Rex. New models get new codes from n
   label colour darkened from `#79c2de` to `#4a9fc2` — the old one was ~2:1 on white.
 - **Emoji → SVG icons** (`ui/icons.tsx`), per the no-emoji convention; also renders the
   same on every OS.
+  The sidebar toggle's `public/image/3dBuilder/arrow.png` became an SVG chevron and the
+  unused image was deleted afterwards.
 - **Accessibility.** Dialogs move focus in, trap Tab, close on Esc and return focus to
   the opener; sidebar items can be placed from the keyboard (Enter/Space drops the shape
   in the middle of the view); toolbar is a `role="toolbar"` with pressed/expanded states

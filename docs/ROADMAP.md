@@ -13,6 +13,15 @@ When an item is done, move it to **Done** with the date and add a
 
 ## Open
 
+- [ ] **Christmas tree, phase 2:** hand-gesture control (MediaPipe Hands — the model and
+  wasm must be self-hosted, since the CSP allows only same-origin scripts and
+  connections) and an optional festive dress-up of the home-page HeroWave during the
+  season (mind the HeroWave two-effect split in PITFALLS).
+
+- [ ] **Christmas tree on the projects page:** the page is reachable all year (URL,
+  sitemap) but has no card on `/projects`, whose layout is careers + the Roblox block.
+  Where a side project like this belongs there is the owner's call.
+
 - [ ] **Spinning Survivors uses a `share?code=…` link.** Only the share link was found; the
   `roblox.com/games/<placeId>/…` URL is more stable. Swap it in `robloxGames.json` +
   `robloxGamesCN.json` once the place id is known.

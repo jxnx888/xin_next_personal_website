@@ -1,6 +1,7 @@
 {
   "HOME": "首页",
   "PROJECTS": "项目",
+  "CHRISTMAS": "圣诞树",
   "GAMES": "游戏",
   "ABOUT_ME": "关于我",
   "CONTACT": "联系我",
@@ -196,6 +197,60 @@
       "hint": "Magic Box 在横屏模式下体验最好"
     },
     "restoring": "正在恢复你的场景…"
+  },
+  "christmasTree": {
+    "metaTitle": "粒子圣诞树",
+    "metaDescription": "用 Three.js 打造的交互式粒子圣诞树——把自己的照片挂上去，再写一句祝福送给想念的人。",
+    "defaultTitle": "圣诞快乐",
+    "defaultMessage": "愿你的节日温暖又明亮。",
+    "to": "致 {name}",
+    "from": "—— {name}",
+    "hint": "拖动旋转 · 鼠标拨动枝叶 · 空格键绽放",
+    "hintTouch": "拖动旋转 · 双指缩放",
+    "tools": {
+      "label": "圣诞树工具",
+      "burst": "绽放",
+      "gather": "聚拢",
+      "photos": "照片",
+      "card": "写贺卡",
+      "screenshot": "保存图片",
+      "makeOwn": "我也做一棵"
+    },
+    "close": "关闭",
+    "photos": {
+      "title": "照片挂件",
+      "add": "添加照片",
+      "remove": "移除第 {n} 张照片",
+      "clear": "全部移除",
+      "limit": "最多 {max} 张",
+      "note": "照片只保存在当前浏览器里，不会上传，也不会出现在分享链接中。",
+      "notImage": "这个文件不是图片",
+      "tooLarge": "图片不能超过 15 MB",
+      "storageFull": "浏览器存储空间不足，照片离开页面后不会保留"
+    },
+    "card": {
+      "title": "写贺卡",
+      "to": "收件人",
+      "msg": "祝福语",
+      "from": "署名",
+      "toPlaceholder": "Ta 的名字",
+      "msgPlaceholder": "想说的话…",
+      "fromPlaceholder": "你的名字",
+      "link": "分享链接",
+      "copy": "复制链接",
+      "copied": "链接已复制！",
+      "copyFailed": "复制失败，请手动选中链接复制",
+      "note": "链接里只有祝福语，照片只留在这台设备上。"
+    },
+    "screenshotSaved": "图片已保存！",
+    "noWebgl": "你的浏览器不支持 WebGL，无法显示这棵圣诞树。",
+    "promo": {
+      "label": "圣诞特别篇",
+      "title": "圣诞快乐！",
+      "body": "我做了一棵粒子圣诞树——挂上你的照片，送给想念的人。",
+      "cta": "点亮它",
+      "close": "关闭"
+    }
   },
   "contact": {
     "topTitle": ["想要联系宁鑫", "以下是与我联系的几种方式"],

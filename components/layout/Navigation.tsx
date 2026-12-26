@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Menu, Drawer } from 'antd';
-import { menuData } from '@/lib/constants/menuData';
+import { seasonalMenu } from '@/lib/constants/menuData';
+import { useChristmasSeason } from '@/components/seasonal/useChristmasSeason';
 
 export default function Navigation() {
   const t = useTranslations();
@@ -19,6 +20,9 @@ export default function Navigation() {
   const lastScrollYRef = useRef(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // Seasonal items appear after hydration (the server always renders the base menu).
+  const inChristmasSeason = useChristmasSeason();
+  const menuData = useMemo(() => seasonalMenu(inChristmasSeason), [inChristmasSeason]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -99,6 +103,13 @@ export default function Navigation() {
                 }`}
               >
                 {t(item.name)}
+                {item.seasonal && (
+                  <span
+                    aria-hidden
+                    className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full motion-safe:animate-pulse"
+                    style={{ background: 'var(--accent)', boxShadow: '0 0 6px var(--accent-glow)' }}
+                  />
+                )}
                 {isActive(item.routerLink) && (
                   <span
                     className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[2px] rounded-full"
