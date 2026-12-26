@@ -43,6 +43,12 @@ effect focuses the first input itself instead.
 (0,1,0) and blew every button's font-size up to the page default. Resets in
 `MagicBox.module.css` go through `:where(.root)` so they have zero specificity.
 
+## Vitest does not read tsconfig `paths`
+
+A test importing a module that uses `@/…` failed with "Cannot find package
+'@/lib/…'": Vitest resolves imports through Vite, which ignores tsconfig `paths`.
+`vitest.config.mts` declares the same `@` alias — keep the two in step.
+
 ## Three.js HeroWave theme toggle
 
 HeroWave uses two separate effects: `[]` for setup (creates WebGL renderer once), `[theme]`
