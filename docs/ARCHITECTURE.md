@@ -253,6 +253,30 @@ the page stays static; values are cleaned, capped and rendered as text only. Pho
 never leave the browser (centre-cropped JPEGs in localStorage) and are not part of the
 link.
 
+### Gesture controls (Christmas tree)
+
+The "Gestures" button turns on hand tracking with the front camera: open hand bursts the
+tree, fist gathers it, a pointing finger stirs the needles, waving sideways spins it.
+
+- **Nothing loads until it is switched on.** `engine/handTracker.ts` and
+  `@mediapipe/tasks-vision` are dynamic imports; the wasm runtime (~11 MB) and the hand
+  model (`public/mediapipe/hand_landmarker.task`, 7.8 MB) are fetched on first use.
+- **Everything is same-origin.** The CSP allows only `'self'`, so MediaPipe's CDN
+  defaults can't be used: the wasm is copied from `node_modules` into
+  `public/mediapipe/wasm/` by `scripts/mediapipe/copy-wasm.mjs` (`predev` / `prebuild`,
+  git-ignored) and the model is committed. `script-src` has `'wasm-unsafe-eval'` so
+  WebAssembly can compile (it does not allow JS `eval`). Camera frames are processed in
+  the browser and never sent anywhere.
+- **Pinned to `@mediapipe/tasks-vision` 0.10.35** — see PITFALLS before upgrading.
+- `HandTracker` runs `detectForVideo` at most ~30 times a second on new video frames
+  (GPU delegate, CPU fallback). `engine/gestures.ts` turns landmarks into actions and
+  is pure and tested: poses come from the *world* landmarks, a pose must hold for 4
+  frames (`PoseFilter`) before it acts, and swipes are mirrored palm movement with a
+  dead zone (`SwipeTracker`).
+- The engine side is three methods: `setScatter(on)`, `setPointerNdc(x, y)` and
+  `spin(rad/s)` (an impulse that coasts to a stop; the camera orbits, so OrbitControls
+  keeps working). Turning gestures off, or leaving the page, stops the camera.
+
 ---
 
 ## File map
@@ -281,7 +305,7 @@ app/
     projects/roblox/           Roblox games page (Server + RobloxGamesClient)
     projects/magic-box/        Magic Box Three.js app — engine/ (Three.js, tests) + ui/
     projects/decal_splatter/   Decal Splatter Three.js app
-    projects/christmas-tree/   Particle Christmas tree — engine/ (TreeEngine, shapes, share link, photos; tests)
+    projects/christmas-tree/   Particle Christmas tree — engine/ (TreeEngine, shapes, share link, photos, gestures + hand tracker; tests)
     blog/page.tsx              Blog list (Server)
     blog/[id]/page.tsx         Blog detail (Server) — JSON-LD + BreadcrumbList
     blog/[id]/opengraph-image.tsx   Dynamic per-post OG image
@@ -326,6 +350,8 @@ public/models/stl/ascii/      STL models for Three.js pages (binary STL despite 
 public/models/stl/original/   Magic Box's original cartoon models — generated, see scripts/
 scripts/magic-box-models/     models.mjs (shapes from primitives) + build.mjs (STL + sidebar thumbnails)
 scripts/og-fonts/subset.py    Rebuilds lib/og/fonts (Noto Sans SC → GB2312 subset + charset.txt)
+scripts/mediapipe/copy-wasm.mjs  Copies MediaPipe's wasm into public/mediapipe/wasm (predev / prebuild)
+public/mediapipe/             Hand-tracking model (committed) + wasm/ (generated, git-ignored)
 public/image/decals/          54 built-in decal stickers
 public/image/games/           Roblox game covers, icons and screenshots (.webp)
 docs/                         This documentation

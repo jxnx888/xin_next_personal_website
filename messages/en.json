@@ -216,7 +216,8 @@
       "photos": "Photos",
       "card": "Make a card",
       "screenshot": "Save image",
-      "makeOwn": "Make your own"
+      "makeOwn": "Make your own",
+      "gestures": "Gestures"
     },
     "close": "Close",
     "photos": {
@@ -243,6 +244,20 @@
       "copied": "Link copied!",
       "copyFailed": "Couldn't copy — select the link and copy it",
       "note": "The link carries your greeting only — photos stay on this device."
+    },
+    "gestures": {
+      "starting": "Starting the camera…",
+      "showHand": "Hold a hand up to the camera",
+      "seen": "Hand found — try a gesture",
+      "open": "Open hand · burst",
+      "fist": "Fist · gather",
+      "point": "Pointing · stir the needles",
+      "hint": "Open hand to burst · Fist to gather · Point to stir · Wave to spin",
+      "privacy": "The video is read on this device and never uploaded.",
+      "denied": "No camera permission, so gestures are off",
+      "no-camera": "No camera found",
+      "unsupported": "This browser can't run gesture controls",
+      "load-failed": "Gesture controls didn't load — try again later"
     },
     "og": {
       "titleTo": "Merry Christmas, {name}!",

@@ -67,6 +67,29 @@ Christmas card would have sent visitors' names to Google. Card text goes through
 `ogSafe()` against `lib/og/fonts/charset.txt` first; keep it that way, and regenerate
 `charset.txt` with the fonts (`scripts/og-fonts/subset.py` does both).
 
+## MediaPipe 1.x phones home — stay on 0.10.x
+
+`@mediapipe/tasks-vision` 1.x creates a usage logger for every task that POSTs to
+`odml.pa.googleapis.com/v1/log` every minute and on close; there is no option to turn
+it off. The CSP blocks it (as console errors), but the tree's privacy note says nothing
+leaves the device, so the package is pinned to **0.10.35**, which has no logger. Before
+upgrading, grep the new `vision_bundle.mjs` for `googleapis`. (1.x also drops the
+no-SIMD wasm, so `scripts/mediapipe/copy-wasm.mjs` would need its file list changed.)
+
+## Hand poses from image landmarks misread open hands
+
+MediaPipe's image landmarks are normalised separately to width and height, and a finger
+pointing at the camera is foreshortened, so ratios measured on them made relaxed open
+hands look half-closed. Poses are read from `worldLandmarks` (metres, 3D);
+image landmarks are only used for *where* the hand is. The thresholds were tuned on
+MediaPipe's own sample photo, kept as `engine/openHands.fixture.json`.
+
+## WebAssembly needs `'wasm-unsafe-eval'` in the CSP
+
+Without it, compiling MediaPipe's wasm fails under the site's CSP even though the file is
+same-origin. `'wasm-unsafe-eval'` allows only WebAssembly compilation, not JS `eval` —
+don't swap it for `'unsafe-eval'`.
+
 ## Share images declared a size they weren't
 
 `banner1/2/3.png` are 1920×561 but metadata declared them 1200×630, so platforms

@@ -27,7 +27,7 @@ Live at **[www.ning-xin.com](https://www.ning-xin.com)**.
 | `/projects/roblox` | Roblox games — Spinning Slayers, Spinning Survivors |
 | `/projects/magic-box` | Magic Box — interactive 3D builder |
 | `/projects/decal_splatter` | Luggage Decal Splatter — Three.js decal customizer |
-| `/projects/christmas-tree` | Particle Christmas tree — photo baubles, shareable greeting link; promoted on the home page and nav each December |
+| `/projects/christmas-tree` | Particle Christmas tree — photo baubles, hand-gesture control, shareable greeting link; promoted on the home page and nav each December |
 | `/blog` | Blog list with tag filtering + search |
 | `/blog/[id]` | Blog post detail |
 | `/resume` | PDF resume viewer |
@@ -172,8 +172,8 @@ See [`docs/SEO_AUDIT.md`](./docs/SEO_AUDIT.md) for the audit trail and the remai
 ## Scripts
 
 ```bash
-npm run dev      # Development server
-npm run build    # Production build (standalone output)
+npm run dev      # Development server (first copies MediaPipe's wasm into public/mediapipe/wasm)
+npm run build    # Production build (standalone output; same wasm copy first)
 npm run start    # Production server
 npm run lint     # ESLint CLI (`eslint .`) — must be clean before committing
 npm test         # Vitest unit tests (currently the Magic Box engine)

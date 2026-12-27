@@ -30,8 +30,10 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV === 'development';
     const csp = [
       "default-src 'self'",
-      // dev mode uses eval() for source maps — blocked without 'unsafe-eval'
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+      // dev mode uses eval() for source maps — blocked without 'unsafe-eval'.
+      // 'wasm-unsafe-eval' lets WebAssembly compile (the Christmas tree's MediaPipe
+      // hand tracker, served from this origin); it does not allow JS eval().
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://img2023.cnblogs.com https://img2022.cnblogs.com https://common.cnblogs.com https://*.notion.so https://prod-files-secure.s3.us-west-2.amazonaws.com",
       "font-src 'self'",

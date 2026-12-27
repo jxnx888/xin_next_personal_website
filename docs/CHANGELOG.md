@@ -6,6 +6,29 @@ change.
 
 ---
 
+## 2026-12-27 — Christmas tree: hand-gesture control
+
+Phase 2 of the tree. A "Gestures" button turns on the front camera: open hand bursts the
+tree, fist gathers it, a pointing finger stirs the needles, waving sideways spins it. A
+small mirrored preview shows what the camera sees and which pose was read.
+
+- **MediaPipe Hand Landmarker, self-hosted.** The CSP only allows this origin, so the
+  wasm is copied out of `node_modules` at `predev` / `prebuild` (git-ignored, always the
+  installed version) and the 7.8 MB model is committed. All of it, and the library
+  itself, loads only when the button is pressed. `script-src` gains
+  `'wasm-unsafe-eval'` (WebAssembly only, not JS eval).
+- **Pinned to 0.10.35, not the current 1.5.0:** 1.x sends usage logs to
+  `odml.pa.googleapis.com` with no opt-out. The page promises the video never leaves the
+  device; with 0.10.35 nothing at all does (checked: zero third-party requests).
+- **Poses from world landmarks.** On MediaPipe's sample photo, relaxed open hands read as
+  "unknown" when measured on image coordinates. World landmarks plus a
+  tip-to-knuckle ratio fixed it; that photo's landmarks are now a test fixture.
+- **Debounced.** A pose must hold for 4 frames before it acts, so a hand closing into a
+  fist doesn't flash a burst on the way. Swipes ignore jitter and tracking jumps.
+- **Verified end to end** in headless Chrome with a fake camera fed from the sample
+  photo, against a production build with the real CSP: the open hand bursts the tree, no
+  console errors, no external requests, and turning it off releases the camera.
+
 ## 2026-12-27 — Share cards for every page; personalised Christmas-tree links; CJK OG fonts
 
 Prompted by "what does a shared tree look like in Teams?". The answer was: no image, and
