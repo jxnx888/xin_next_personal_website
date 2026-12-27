@@ -6,6 +6,7 @@ import ChristmasPromo from '@/components/seasonal/ChristmasPromo';
 import type { Locale } from '@/i18n/config';
 import type { ProjectsData } from '@/lib/types/projects';
 import type { RobloxGamesData } from '@/lib/types/games';
+import { ogCardUrl, pageMetadata } from '@/lib/seo/pageMetadata';
 
 /**
  * Home-page stat values, derived from the projects/games data so they never go stale.
@@ -36,16 +37,14 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
   const title = t('META_TITLE');
-  const description = t('META_DESCRIPTION');
-  return {
+  return pageMetadata({
+    locale,
+    path: '',
     title,
-    description,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { 'x-default': '/en', en: '/en', zh: '/zh' },
-    },
-    openGraph: { url: `/${locale}` },
-  };
+    description: t('META_DESCRIPTION'),
+    siteName: t('MY_NAME'),
+    image: { url: ogCardUrl(locale, 'home'), alt: title },
+  });
 }
 
 export default async function HomePage({

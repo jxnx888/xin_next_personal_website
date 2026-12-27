@@ -7,6 +7,7 @@ import { extractHeadings } from '@/lib/utils/blogUtils';
 export const revalidate = 2592000; // 30 days
 import BlogDetailClient from './BlogDetailClient';
 import type { Locale } from '@/i18n/config';
+import { pageMetadata } from '@/lib/seo/pageMetadata';
 
 export async function generateMetadata({
   params,
@@ -17,30 +18,18 @@ export async function generateMetadata({
   const blog = await getServerBlogBySlug(id, locale);
   if (!blog) return {};
   const t = await getTranslations({ locale });
-  const ogImage = `/${locale}/blog/${id}/opengraph-image`;
-  return {
+  return pageMetadata({
+    locale,
+    path: `/blog/${id}`,
     title: `${blog.title} | ${t('MY_NAME')}`,
+    shareTitle: blog.title,
     description: blog.abstract,
-    alternates: {
-      canonical: `/${locale}/blog/${id}`,
-      languages: { 'x-default': `/en/blog/${id}`, en: `/en/blog/${id}`, zh: `/zh/blog/${id}` },
-    },
-    openGraph: {
-      url: `/${locale}/blog/${id}`,
-      title: blog.title,
-      description: blog.abstract,
-      type: 'article',
-      publishedTime: blog.time || undefined,
-      authors: ['Xin Ning'],
-      images: [{ url: ogImage, width: 1200, height: 630 }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: blog.title,
-      description: blog.abstract,
-      images: [ogImage],
-    },
-  };
+    siteName: t('MY_NAME'),
+    image: { url: `/${locale}/blog/${id}/opengraph-image`, alt: blog.title },
+    type: 'article',
+    publishedTime: blog.time || undefined,
+    authors: [t('MY_NAME')],
+  });
 }
 
 export default async function BlogDetailPage({

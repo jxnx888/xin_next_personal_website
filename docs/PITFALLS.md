@@ -52,6 +52,27 @@ projected onto its outward hemisphere in `BAUBLE_FRAG`, and the ball is posed al
 cone's slope (`surfacePose`), hook towards the tip. Check orientation with an
 asymmetric test image ("UP" + arrow), and check side-on views, not just the front.
 
+## Page `openGraph` silently dropped the share image
+
+Next merges metadata shallowly: a page returning `openGraph: { url }` replaced the
+layout's whole `openGraph`, image included, so most pages shared with no picture; and
+no page set `twitter`, so all of them carried the site-wide `twitter:title`. Use
+`pageMetadata()`, which always sets both.
+
+## next/og fetches missing glyphs from Google Fonts
+
+For any character not in the supplied fonts, next/og requests it from
+`fonts.googleapis.com/css2?text=…` (and emoji from jsDelivr) at render time — the
+Christmas card would have sent visitors' names to Google. Card text goes through
+`ogSafe()` against `lib/og/fonts/charset.txt` first; keep it that way, and regenerate
+`charset.txt` with the fonts (`scripts/og-fonts/subset.py` does both).
+
+## Share images declared a size they weren't
+
+`banner1/2/3.png` are 1920×561 but metadata declared them 1200×630, so platforms
+cropped them unpredictably. Generated cards are exactly `OG_IMAGE_SIZE`; if a real image
+is ever used again, check its pixels against the declared size.
+
 ## Vitest does not read tsconfig `paths`
 
 A test importing a module that uses `@/…` failed with "Cannot find package

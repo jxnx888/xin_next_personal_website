@@ -70,6 +70,8 @@
     "techLabel": "Tech"
   },
   "decalSplatter": {
+    "metaTitle": "Decal Splatter — 3D Customizer",
+    "metaDescription": "Interactive 3D decal placement tool — click the luggage to apply stickers, adjust size and rotation.",
     "upload": "+ Upload sticker (png)",
     "uploadCollapsed": "+",
     "tabLibrary": "Library",
@@ -241,6 +243,13 @@
       "copied": "Link copied!",
       "copyFailed": "Couldn't copy — select the link and copy it",
       "note": "The link carries your greeting only — photos stay on this device."
+    },
+    "og": {
+      "titleTo": "Merry Christmas, {name}!",
+      "titleFrom": "A Christmas tree from {name}",
+      "titleGift": "Someone sent you a Christmas tree",
+      "ctaOpen": "Open your Christmas tree",
+      "ctaMake": "Make one for someone"
     },
     "screenshotSaved": "Image saved!",
     "noWebgl": "Your browser can't display WebGL, so the tree can't be shown here.",
