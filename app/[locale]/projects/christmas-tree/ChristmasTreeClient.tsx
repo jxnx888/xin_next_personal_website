@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { TreeEngine, MAX_PHOTOS } from './engine/TreeEngine';
 import { EMPTY_GREETING, GREETING_LIMITS, greetingUrl, hasGreeting, parseGreeting, type Greeting } from './engine/share';
 import { fileToPhoto, loadImage, readStoredPhotos, storePhotos } from './engine/photos';
+import { PoseFilter, SwipeTracker, classifyPose, palmCenter, type Pose } from './engine/gestures';
+import type { HandFrame, HandTracker, HandTrackerError } from './engine/handTracker';
 import s from './ui/ChristmasTree.module.css';
 
 // Three.js lives in TreeEngine (./engine). This component owns the page chrome:
@@ -12,7 +14,16 @@ import s from './ui/ChristmasTree.module.css';
 
 type Panel = 'photos' | 'card' | null;
 /** Message paths under christmasTree.* */
-type ToastKey = 'card.copied' | 'card.copyFailed' | 'screenshotSaved' | 'photos.notImage' | 'photos.tooLarge' | 'photos.storageFull';
+type ToastKey = 'card.copied' | 'card.copyFailed' | 'screenshotSaved' | 'photos.notImage' | 'photos.tooLarge' | 'photos.storageFull'
+  | `gestures.${HandTrackerError}`;
+type GestureMode = 'off' | 'starting' | 'on';
+
+// Sideways hand movement (fraction of the camera frame per detection) → spin, rad/s.
+const SPIN_GAIN = 10;
+// The fingertip only needs to cover the middle of the camera frame to reach the
+// canvas edges: reaching for the frame's edge loses the hand.
+const POINT_REACH = 0.7;
+const toNdc = (v: number) => Math.max(-1, Math.min(1, ((v - (1 - POINT_REACH) / 2) / POINT_REACH) * 2 - 1));
 
 function canUseWebGL(): boolean {
   try {
@@ -51,6 +62,9 @@ export default function ChristmasTreeClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const linkInputRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const trackerRef = useRef<HandTracker | null>(null);
+  const gestureRun = useRef(0); // bumps on every start/stop, so a late start can tell it was cancelled
 
   // This component only ever renders in the browser (ssr: false), so reading
   // window in these initialisers is safe.
@@ -62,6 +76,8 @@ export default function ChristmasTreeClient() {
   const [panel, setPanel] = useState<Panel>(null);
   const [burst, setBurst] = useState(false);
   const [toast, setToast] = useState<ToastKey | null>(null);
+  const [gestureMode, setGestureMode] = useState<GestureMode>('off');
+  const [handPose, setHandPose] = useState<Pose | null>(null); // null: no hand in view
 
   const coarse = useSyncExternalStore(coarsePointerQuery.subscribe, coarsePointerQuery.get, () => false);
 
@@ -116,6 +132,61 @@ export default function ChristmasTreeClient() {
     });
     return () => { cancelled = true; };
   }, [photos]);
+
+  // ── Gesture controls (camera + MediaPipe, loaded on first use) ──
+  const stopGestures = useCallback(() => {
+    gestureRun.current++;
+    trackerRef.current?.stop();
+    trackerRef.current = null;
+    engineRef.current?.setPointerNdc(null);
+    setGestureMode('off');
+    setHandPose(null);
+  }, []);
+
+  const startGestures = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const run = ++gestureRun.current;
+    setGestureMode('starting');
+    const filter = new PoseFilter();
+    const swipe = new SwipeTracker();
+    let shownPose: Pose | null = null;
+    const onFrame = (hand: HandFrame) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      const changed = filter.push(hand ? classifyPose(hand.world) : 'none');
+      if (changed === 'open') { engine.setScatter(true); setBurst(true); }
+      if (changed === 'fist') { engine.setScatter(false); setBurst(false); }
+      if (hand && filter.current === 'point') {
+        // Mirror x: the preview is a mirror, so the fingertip moves the way the hand does.
+        const tip = hand.image[8];
+        engine.setPointerNdc(toNdc(1 - tip.x), -toNdc(tip.y));
+        swipe.push(null);
+      } else {
+        engine.setPointerNdc(null);
+        const dx = swipe.push(hand ? palmCenter(hand.image).x : null);
+        if (dx) engine.spin(dx * SPIN_GAIN);
+      }
+      const pose = hand ? filter.current : null;
+      if (pose !== shownPose) { shownPose = pose; setHandPose(pose); }
+    };
+    try {
+      const { HandTracker } = await import('./engine/handTracker');
+      const tracker = await HandTracker.start(video, onFrame);
+      if (run !== gestureRun.current) { tracker.stop(); return; }
+      trackerRef.current = tracker;
+      setGestureMode('on');
+    } catch (err) {
+      if (run !== gestureRun.current) return;
+      const reason = (err as { reason?: HandTrackerError }).reason ?? 'load-failed';
+      if (reason === 'load-failed') console.error('[ChristmasTree] hand tracking failed to load', err);
+      setGestureMode('off');
+      showToast(`gestures.${reason}`);
+    }
+  }, [showToast]);
+
+  const toggleGestures = () => (gestureMode === 'off' ? startGestures() : stopGestures());
+  useEffect(() => stopGestures, [stopGestures]);
 
   const toggleBurst = useCallback(() => {
     const next = engineRef.current?.toggleScatter();
@@ -223,7 +294,24 @@ export default function ChristmasTreeClient() {
 
       {toast && <div className={s.toast} role="status">{t(toast)}</div>}
 
-      {webgl && !panel && <div className={s.hint}>{coarse ? t('hintTouch') : t('hint')}</div>}
+      {webgl && !panel && (
+        <div className={s.hint}>{gestureMode === 'on' ? t('gestures.hint') : coarse ? t('hintTouch') : t('hint')}</div>
+      )}
+
+      {/* Camera preview for the gesture controls. Always mounted (the tracker needs the
+          element before it starts); hidden while gestures are off. */}
+      {webgl && (
+        <div className={s.camera} hidden={gestureMode === 'off'} aria-live="polite">
+          <video ref={videoRef} className={s.cameraVideo} muted playsInline aria-hidden />
+          <div className={s.cameraStatus}>
+            {gestureMode === 'starting' ? t('gestures.starting')
+              : handPose === null ? t('gestures.showHand')
+              : handPose === 'none' ? t('gestures.seen')
+              : t(`gestures.${handPose}`)}
+          </div>
+          <p className={s.cameraNote}>{t('gestures.privacy')}</p>
+        </div>
+      )}
 
       {/* Toolbar */}
       {webgl && (
@@ -235,6 +323,12 @@ export default function ChristmasTreeClient() {
           ) : (
             <ToolBtn icon="mail" label={t('tools.card')} expanded={panel === 'card'} onClick={() => togglePanel('card')} />
           )}
+          <ToolBtn
+            icon="hand"
+            label={t('tools.gestures')}
+            pressed={gestureMode !== 'off'}
+            onClick={toggleGestures}
+          />
           <ToolBtn icon="download" label={t('tools.screenshot')} onClick={screenshot} />
         </div>
       )}
@@ -343,6 +437,8 @@ const ICONS = {
   image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></>,
   mail: <><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /><polyline points="22 6 12 13 2 6" /></>,
   download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>,
+  // Lucide "hand" (ISC)
+  hand: <><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></>,
   close: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
 };
 type IconName = keyof typeof ICONS;

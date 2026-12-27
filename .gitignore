@@ -48,3 +48,6 @@ next-env.d.ts
 *.swp
 *.swo
 *~
+
+# MediaPipe wasm runtime, copied from node_modules by scripts/mediapipe/copy-wasm.mjs
+/public/mediapipe/wasm/

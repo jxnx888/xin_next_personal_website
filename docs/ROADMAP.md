@@ -13,10 +13,10 @@ When an item is done, move it to **Done** with the date and add a
 
 ## Open
 
-- [ ] **Christmas tree, phase 2:** hand-gesture control (MediaPipe Hands — the model and
-  wasm must be self-hosted, since the CSP allows only same-origin scripts and
-  connections) and an optional festive dress-up of the home-page HeroWave during the
-  season (mind the HeroWave two-effect split in PITFALLS).
+- [ ] **Christmas tree, phase 2 (rest):** gesture control shipped 2026-12-27. Left: an
+  optional festive dress-up of the home-page HeroWave during the season (mind the
+  HeroWave two-effect split in PITFALLS). Possible gesture extras: pinch to zoom, a
+  second hand.
 
 - [ ] **Christmas tree on the projects page:** the page is reachable all year (URL,
   sitemap) but has no card on `/projects`, whose layout is careers + the Roblox block.

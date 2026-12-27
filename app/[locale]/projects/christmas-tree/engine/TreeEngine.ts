@@ -11,6 +11,8 @@ export type TreeEngineOptions = {
 
 export const MAX_PHOTOS = 8;
 
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+
 // The tree's extent including star and ground glow, used to frame it.
 const FRAME = { height: 11.8, width: 9.5, centerY: 0.6, margin: 1.06 };
 
@@ -184,6 +186,7 @@ export class TreeEngine {
   private safe = { top: 0, bottom: 0 };
   private mixTarget = 0;
   private pointerTarget = 0;
+  private spinVelocity = 0; // rad/s from hand swipes, decays in loop()
   private raf = 0;
   private disposed = false;
 
@@ -262,18 +265,37 @@ export class TreeEngine {
     return this.mixTarget === 1;
   }
 
+  /** Burst (true) or gather (false) — for the gesture controls, which know which one they want. */
+  setScatter(on: boolean): void {
+    this.mixTarget = on ? 1 : 0;
+  }
+
   /** Pointer over the canvas (client coords), or null when it leaves. */
   setPointer(clientX: number | null, clientY?: number): void {
     if (clientX === null || clientY === undefined) { this.pointerTarget = 0; return; }
     const r = this.container.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
+    this.setPointerNdc(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+  }
+
+  /** Pointer in normalised device coords (-1..1, y up), or null to let go. Used by the hand tracker. */
+  setPointerNdc(x: number | null, y?: number): void {
+    if (x === null || y === undefined) { this.pointerTarget = 0; return; }
+    this.raycaster.setFromCamera(new THREE.Vector2(x, y), this.camera);
     // A vertical plane through the trunk, facing the camera.
     const normal = new THREE.Vector3().subVectors(this.camera.position, this.controls.target).setY(0).normalize();
     const hit = this.raycaster.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(normal, this.controls.target), new THREE.Vector3());
     if (!hit) { this.pointerTarget = 0; return; }
     (this.treeUniforms.uPointer.value as THREE.Vector3).copy(hit);
     this.pointerTarget = 1;
+  }
+
+  /**
+   * Gives the tree a push round its trunk, in radians per second; pushes add up and
+   * fade out, so a swipe of the hand spins it and it coasts to a stop.
+   * Positive turns the front of the tree to the viewer's right.
+   */
+  spin(radiansPerSecond: number): void {
+    this.spinVelocity = THREE.MathUtils.clamp(this.spinVelocity + radiansPerSecond, -6, 6);
   }
 
   /** Replaces the photo baubles. Each image is a square photo; at most MAX_PHOTOS. */
@@ -409,6 +431,17 @@ export class TreeEngine {
       b.group.quaternion.copy(b.tilt);
       b.group.rotateY(Math.sin(t * 1.1 + b.phase) * sway);
       b.group.rotateZ(Math.sin(t * 0.9 + b.phase) * sway * 0.3);
+    }
+
+    // Hand-swipe spin: orbit the camera round the trunk (the opposite way, so the
+    // tree's front moves with the hand), then let OrbitControls pick up from there.
+    if (Math.abs(this.spinVelocity) > 1e-3) {
+      const offset = this.camera.position.clone().sub(this.controls.target);
+      offset.applyAxisAngle(Y_AXIS, -this.spinVelocity * dt);
+      this.camera.position.copy(this.controls.target).add(offset);
+      this.spinVelocity *= Math.exp(-dt * 2.2);
+    } else {
+      this.spinVelocity = 0;
     }
 
     this.controls.update();
