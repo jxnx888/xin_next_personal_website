@@ -31,13 +31,39 @@ export function hasGreeting(g: Greeting): boolean {
   return Boolean(g.to || g.msg || g.from);
 }
 
+/** The query string for a greeting (no leading '?'). Empty fields are left out. */
+export function greetingQuery(g: Greeting): string {
+  const q = new URLSearchParams();
+  (Object.keys(GREETING_LIMITS) as (keyof Greeting)[]).forEach(k => {
+    const v = cleanField(g[k], GREETING_LIMITS[k]);
+    if (v) q.set(k, v);
+  });
+  return q.toString();
+}
+
 /** The shareable URL for a greeting. Empty fields are left out. */
 export function greetingUrl(baseUrl: string, g: Greeting): string {
   const url = new URL(baseUrl);
-  url.search = '';
-  (Object.keys(GREETING_LIMITS) as (keyof Greeting)[]).forEach(k => {
-    const v = cleanField(g[k], GREETING_LIMITS[k]);
-    if (v) url.searchParams.set(k, v);
-  });
+  url.search = greetingQuery(g);
   return url.toString();
+}
+
+/**
+ * The same greeting from a page's `searchParams` (server side), where a key can
+ * repeat (?to=a&to=b) — the first value wins, as with URLSearchParams.get().
+ */
+export function greetingFromQuery(query: Record<string, string | string[] | undefined>): Greeting {
+  const q = new URLSearchParams();
+  for (const key of Object.keys(GREETING_LIMITS)) {
+    const v = query[key];
+    const first = Array.isArray(v) ? v[0] : v;
+    if (first) q.set(key, first);
+  }
+  return parseGreeting(q.toString());
+}
+
+/** The share-card image for a greeting, relative to the site root. */
+export function greetingCardPath(locale: string, g: Greeting): string {
+  const rest = greetingQuery(g);
+  return `/api/og/christmas-tree?locale=${encodeURIComponent(locale)}${rest ? `&${rest}` : ''}`;
 }

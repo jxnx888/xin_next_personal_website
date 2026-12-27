@@ -141,6 +141,30 @@ Screenshots live in `public/image/games/` as compressed `.webp` (≤ ~200 KB eac
 |---|---|
 | `app/api/contact/route.ts` | `POST` — contact form → Elastic Email HTTP API. Needs `ELASTIC_EMAIL_API_KEY`. Silently drops bots (`Origin` missing or not this host, or `elapsedMs` missing or < 3s) with a fake 200; HTML-escapes fields into the email body. |
 | `app/api/revalidate/route.ts` | `GET`/`POST` — on-demand ISR purge, guarded by `?secret=<REVALIDATE_SECRET>`. See the file's header comment for usage. |
+| `app/api/og/[locale]/[page]/route.tsx` | `GET` — share-card PNG per page (`OG_PAGES`), all generated at build; unknown keys 404. |
+| `app/api/og/christmas-tree/route.tsx` | `GET` — personalised Christmas-tree card from `?locale=&to=&msg=&from=`, rendered per request, CDN-cached. |
+
+---
+
+## Share cards (Open Graph / Twitter)
+
+Every page builds its metadata with **`pageMetadata()`** (`lib/seo/pageMetadata.ts`):
+title, description, canonical + hreflang, and matching `openGraph` + `twitter` tags with
+a 1200×630 image. Next merges metadata **shallowly**, so a page that set only
+`openGraph.url` used to drop the layout's image, and every page inherited the site-wide
+`twitter:title` — the helper always sets both.
+
+- Images come from `app/api/og/[locale]/[page]` (built at deploy) — cards drawn by
+  `lib/og/cards.tsx` (`siteCard`, `christmasCard`). Blog posts keep their per-post
+  `blog/[id]/opengraph-image.tsx`, now on the same card.
+- **Fonts:** next/og ships Latin only. `lib/og/fonts/` holds Noto Sans SC subset to
+  GB2312 (`scripts/og-fonts/subset.py`, ~1.8 MB per weight), read from disk and listed in
+  `outputFileTracingIncludes`. Text is filtered through `ogSafe()` against
+  `charset.txt` first: for a missing glyph next/og would fetch it from Google Fonts
+  (and emoji from a CDN), sending visitors' text to a third party.
+- **Christmas tree:** `generateMetadata` reads the greeting from `searchParams`, so a link
+  made for Mia unfurls as "Merry Christmas, Mia!" with her greeting on the card. That
+  makes the page dynamic; canonical stays the plain URL.
 
 ---
 
@@ -245,6 +269,8 @@ app/
 
   api/contact/route.ts         POST — contact form → Elastic Email
   api/revalidate/route.ts      GET/POST — on-demand ISR, ?secret= guarded
+  api/og/[locale]/[page]/      Share-card images per page (static)
+  api/og/christmas-tree/       Personalised Christmas-tree share card (dynamic)
 
   [locale]/
     layout.tsx                 Locale layout — metadata, providers, <html lang>
@@ -282,6 +308,8 @@ lib/
   utils/blogUtils.ts           Client-side blog cache (Promise cache) + AbortSignal
   constants/menuData.ts        Nav items + seasonalMenu()
   seasonal/christmas.ts        Season window, season year, ?xmas= preview (pure, tested)
+  seo/pageMetadata.ts          pageMetadata() + OG_PAGES — every page's title/canonical/share tags
+  og/cards.tsx                 Share-card designs (next/og); og/fonts.ts + og/fonts/ CJK subset; og/text.ts ogSafe
   hooks/useTypewriter.ts
   types/projects.ts            Project, Career, ProjectsData, ProjectsResponse
   types/blog.ts                BlogPost, TagCount, TocHeading
@@ -297,6 +325,7 @@ public/mock/*.json            Content data — projects(.CN), robloxGames(.CN), 
 public/models/stl/ascii/      STL models for Three.js pages (binary STL despite the folder name)
 public/models/stl/original/   Magic Box's original cartoon models — generated, see scripts/
 scripts/magic-box-models/     models.mjs (shapes from primitives) + build.mjs (STL + sidebar thumbnails)
+scripts/og-fonts/subset.py    Rebuilds lib/og/fonts (Noto Sans SC → GB2312 subset + charset.txt)
 public/image/decals/          54 built-in decal stickers
 public/image/games/           Roblox game covers, icons and screenshots (.webp)
 docs/                         This documentation

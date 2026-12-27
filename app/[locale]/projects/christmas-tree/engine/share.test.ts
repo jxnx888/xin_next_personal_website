@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GREETING_LIMITS, cleanField, greetingUrl, hasGreeting, parseGreeting } from './share';
+import { GREETING_LIMITS, cleanField, greetingCardPath, greetingFromQuery, greetingUrl, hasGreeting, parseGreeting } from './share';
 
 describe('cleanField', () => {
   it('collapses whitespace and strips control / bidi characters', () => {
@@ -42,5 +42,28 @@ describe('greetingUrl', () => {
     expect(url).not.toContain('old=');
     expect(url).not.toContain('from=');
     expect(parseGreeting(new URL(url).search)).toEqual({ to: '小美', msg: '圣诞快乐 & 新年好', from: '' });
+  });
+});
+
+describe('greetingFromQuery', () => {
+  it('reads Next searchParams, first value of a repeated key, with the same cleaning', () => {
+    const g = greetingFromQuery({ to: ['小美', 'x'], msg: '  圣诞\n快乐 ', from: undefined, other: 'ignored' });
+    expect(g).toEqual({ to: '小美', msg: '圣诞 快乐', from: '' });
+  });
+
+  it('caps lengths like the page does', () => {
+    expect(greetingFromQuery({ msg: 'y'.repeat(999) }).msg).toHaveLength(GREETING_LIMITS.msg);
+  });
+});
+
+describe('greetingCardPath', () => {
+  it('carries locale and the non-empty fields, encoded', () => {
+    const path = greetingCardPath('zh', { to: '小美 & 阿杰', msg: '', from: '鑫' });
+    expect(path.startsWith('/api/og/christmas-tree?')).toBe(true);
+    const q = new URL(path, 'https://x.test').searchParams;
+    expect(q.get('locale')).toBe('zh');
+    expect(q.get('to')).toBe('小美 & 阿杰');
+    expect(q.has('msg')).toBe(false);
+    expect(q.get('from')).toBe('鑫');
   });
 });

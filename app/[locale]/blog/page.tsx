@@ -7,6 +7,7 @@ export const revalidate = 2592000; // 30 days — manually trigger /api/revalida
 import { getTagCounts } from '@/lib/utils/blogUtils';
 import BlogPageClient from './BlogPageClient';
 import type { Locale } from '@/i18n/config';
+import { ogCardUrl, pageMetadata } from '@/lib/seo/pageMetadata';
 
 export async function generateMetadata({
   params,
@@ -15,18 +16,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  return {
-    title: `${t('BLOG')} | ${t('MY_NAME')}`,
+  const title = `${t('BLOG')} | ${t('MY_NAME')}`;
+  return pageMetadata({
+    locale,
+    path: '/blog',
+    title,
     description: t('BLOG_META_DESCRIPTION'),
-    alternates: {
-      canonical: `/${locale}/blog`,
-      languages: { 'x-default': '/en/blog', en: '/en/blog', zh: '/zh/blog' },
-    },
-    openGraph: {
-      url: `/${locale}/blog`,
-      images: [{ url: '/image/banner3.png', width: 1200, height: 630 }],
-    },
-  };
+    siteName: t('MY_NAME'),
+    image: { url: ogCardUrl(locale, 'blog'), alt: title },
+  });
 }
 
 export default async function BlogPage({

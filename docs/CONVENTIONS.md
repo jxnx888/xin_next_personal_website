@@ -24,12 +24,25 @@ add a `duration` — `getServerProjectsData` computes it per locale. Newest role
 the projects page and scroll menu render in file order. `projects: []` is fine for a role
 with nothing public to show yet.
 
+## Page metadata and share cards
+
+Every page's `generateMetadata` returns `pageMetadata({...})` (`lib/seo/pageMetadata.ts`)
+— never a hand-written `openGraph` / `twitter` block. For a new page:
+
+1. Add a key to `OG_PAGES` and a `case` for it in `app/api/og/[locale]/[page]/route.tsx`
+   (usually `siteCard({ eyebrow, title, subtitle })` from its own message keys).
+2. Pass `image: { url: ogCardUrl(locale, '<key>'), alt: title }`.
+3. Text that may contain characters outside GB2312 is fine — `ogSafe` drops them. To
+   cover more characters, extend `scripts/og-fonts/subset.py` and re-run it.
+
 ## Adding a new interactive project page
 
 1. Create `app/[locale]/projects/<slug>/page.tsx` + `<Name>Client.tsx` + `<Name>Loader.tsx`
 2. Add `routeLink: "/projects/<slug>"` to `projects.json` + `projectsCN.json`
-3. Add i18n strings under a new namespace in `messages/en.json` + `messages/zh.json`
-4. Run `/add-project-page` for a checklist
+3. Add i18n strings under a new namespace in `messages/en.json` + `messages/zh.json`,
+   including `metaTitle` / `metaDescription`
+4. Metadata + share card: see "Page metadata and share cards" above
+5. Run `/add-project-page` for a checklist
 
 ## Adding a Roblox game
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import DecalSplatterLoader from './DecalSplatterLoader';
 import type { Locale } from '@/i18n/config';
+import { ogCardUrl, pageMetadata } from '@/lib/seo/pageMetadata';
 
 export async function generateMetadata({
   params,
@@ -10,18 +11,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  const isZh = locale === 'zh';
-  return {
-    title: `Decal Splatter — 3D Customizer | ${t('MY_NAME')}`,
-    description: isZh
-      ? '交互式 3D 贴纸定制工具 — 点击行李箱贴上专属贴纸，可调整大小和旋转角度。'
-      : 'Interactive 3D decal placement tool — click the luggage to apply stickers, adjust size and rotation.',
-    alternates: {
-      canonical: `/${locale}/projects/decal-splatter`,
-      languages: { 'x-default': '/en/projects/decal-splatter', en: '/en/projects/decal-splatter', zh: '/zh/projects/decal-splatter' },
-    },
-    openGraph: { url: `/${locale}/projects/decal-splatter` },
-  };
+  const title = `${t('decalSplatter.metaTitle')} | ${t('MY_NAME')}`;
+  return pageMetadata({
+    locale,
+    path: '/projects/decal_splatter',
+    title,
+    description: t('decalSplatter.metaDescription'),
+    siteName: t('MY_NAME'),
+    image: { url: ogCardUrl(locale, 'decal-splatter'), alt: title },
+  });
 }
 
 export default async function DecalSplatterPage({

@@ -8,6 +8,7 @@ import { hasLocale } from 'next-intl';
 import { locales, type Locale } from '@/i18n/config';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
+import { OG_IMAGE_SIZE, ogCardUrl } from '@/lib/seo/pageMetadata';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -22,6 +23,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale });
   const title = t('META_TITLE');
   const description = t('META_DESCRIPTION');
+  // Fallback share card for routes without their own metadata (pages use pageMetadata).
+  const image = { url: ogCardUrl(locale, 'home'), ...OG_IMAGE_SIZE, alt: title };
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
     title,
@@ -37,14 +40,15 @@ export async function generateMetadata({
       title,
       description,
       type: 'website',
+      siteName: t('MY_NAME'),
       locale: locale === 'zh' ? 'zh_CN' : 'en_US',
-      images: [{ url: '/image/banner1.png', width: 1200, height: 630, alt: title }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/image/banner1.png'],
+      images: [{ url: image.url, alt: title }],
     },
     // Each page sets its own alternates.languages in generateMetadata
     // to avoid emitting the same wrong hreflang on every route.

@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
   // That pushes the page past the 60s default. Raised rather than lowered the
   // request count, because the list's excerpts are derived from post content.
   staticPageGenerationTimeout: 300,
+  // Share-card routes read their CJK fonts from disk (lib/og/fonts.ts); make sure
+  // the files ship with those functions.
+  outputFileTracingIncludes: {
+    '/api/og/**': ['./lib/og/fonts/**'],
+    '/**/opengraph-image*': ['./lib/og/fonts/**'],
+  },
   async headers() {
     const isDev = process.env.NODE_ENV === 'development';
     const csp = [

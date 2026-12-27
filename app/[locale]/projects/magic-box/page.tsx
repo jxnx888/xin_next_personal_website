@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import MagicBoxLoader from './MagicBoxLoader';
 import type { Locale } from '@/i18n/config';
+import { ogCardUrl, pageMetadata } from '@/lib/seo/pageMetadata';
 
 export async function generateMetadata({
   params,
@@ -10,15 +11,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  return {
-    title: `${t('magicBox.metaTitle')} | ${t('MY_NAME')}`,
+  const title = `${t('magicBox.metaTitle')} | ${t('MY_NAME')}`;
+  return pageMetadata({
+    locale,
+    path: '/projects/magic-box',
+    title,
     description: t('magicBox.metaDescription'),
-    alternates: {
-      canonical: `/${locale}/projects/magic-box`,
-      languages: { 'x-default': '/en/projects/magic-box', en: '/en/projects/magic-box', zh: '/zh/projects/magic-box' },
-    },
-    openGraph: { url: `/${locale}/projects/magic-box` },
-  };
+    siteName: t('MY_NAME'),
+    image: { url: ogCardUrl(locale, 'magic-box'), alt: title },
+  });
 }
 
 export default async function MagicBoxPage({

@@ -70,6 +70,8 @@
     "techLabel": "技术栈"
   },
   "decalSplatter": {
+    "metaTitle": "Decal Splatter — 3D 贴纸定制",
+    "metaDescription": "交互式 3D 贴纸定制工具 — 点击行李箱贴上专属贴纸，可调整大小和旋转角度。",
     "upload": "+ 上传贴纸 (png)",
     "uploadCollapsed": "+",
     "tabLibrary": "贴纸库",
@@ -241,6 +243,13 @@
       "copied": "链接已复制！",
       "copyFailed": "复制失败，请手动选中链接复制",
       "note": "链接里只有祝福语，照片只留在这台设备上。"
+    },
+    "og": {
+      "titleTo": "{name}，圣诞快乐！",
+      "titleFrom": "{name} 送你一棵圣诞树",
+      "titleGift": "有人送你一棵圣诞树",
+      "ctaOpen": "打开你的圣诞树",
+      "ctaMake": "也给 Ta 做一棵"
     },
     "screenshotSaved": "图片已保存！",
     "noWebgl": "你的浏览器不支持 WebGL，无法显示这棵圣诞树。",

@@ -6,6 +6,35 @@ change.
 
 ---
 
+## 2026-12-27 — Share cards for every page; personalised Christmas-tree links; CJK OG fonts
+
+Prompted by "what does a shared tree look like in Teams?". The answer was: no image, and
+on every page the wrong `twitter:*` tags.
+
+- **Christmas-tree links preview personally.** Pasted into Teams / Slack / LinkedIn, a
+  tree made for Mia unfurls as "Merry Christmas, Mia!" with the message as description
+  and a card showing her greeting (`/api/og/christmas-tree?…`). Link unfurlers don't run
+  JavaScript, so `generateMetadata` reads the greeting from `searchParams` — the page is
+  now dynamic (cheap at this traffic); canonical stays the plain URL. Without a greeting
+  it shows a generic festive card.
+- **Every page has a correct share card.** `pageMetadata()` (`lib/seo/pageMetadata.ts`)
+  builds title, canonical, hreflang and matching Open Graph + Twitter tags. Before: Next's
+  shallow merge meant pages setting `openGraph.url` lost the layout's image (home, Magic
+  Box, Decal Splatter, tree, resume, contact had none), every page inherited the
+  site-wide `twitter:title`, the banners were 1920×561 declared as 1200×630, and Roblox
+  used a WebP. Now each page gets a 1200×630 card generated at build
+  (`/api/og/{locale}/{page}`).
+- **Chinese share images render.** next/og only ships Latin glyphs, so Chinese blog
+  titles were boxes. Noto Sans SC, subset to GB2312 (~1.8 MB per weight,
+  `scripts/og-fonts/subset.py`), is bundled and read from disk. Text is filtered to the
+  font's characters first (`ogSafe`): otherwise next/og fetches missing glyphs from
+  Google Fonts and emoji from a CDN — with visitors' greetings in the request.
+- **Decal Splatter canonical / hreflang pointed at a 404** (`decal-splatter`); fixed, and
+  its metadata strings moved from an `isZh` ternary into messages.
+- Tests: 79 (share-tag helper, text filter, greeting query helpers).
+
+---
+
 ## 2026-12-25 — Particle Christmas tree, promoted each December
 
 New page `/projects/christmas-tree`: a GPU particle tree (needles, ornaments, gold

@@ -35,6 +35,9 @@
 
 - [x] `<html lang={locale}>` — 已改为中文时输出 `"zh-CN"`,和 og:locale/schema 保持一致(`app/[locale]/layout.tsx`)。
 - [x] 除博客文章外,其他页面共用同一张 OG 图 `banner1.png` — 已给 `projects`(`banner2.png`)、`blog` 列表(`banner3.png`)各自定制;`contact`/`resume` 没有专属 banner 素材,保留默认。
+  - 2026-12-27 更新:三张 banner 实际都是 1920×561,与声明的 1200×630 不符;而且页面级 `openGraph` 覆盖了布局默认图,多数页面其实没有 OG 图,`twitter:*` 全是站点默认值。现在每个页面都用 `pageMetadata()` 输出完整的 OG/Twitter 标签,配图改为按页面生成的 1200×630 卡片(`/api/og/<locale>/<page>`)。
+- [x] **中文分享图显示方框** — next/og 默认只有拉丁字体。已打包 Noto Sans SC 的 GB2312 子集(`lib/og/fonts/`),博客文章和所有卡片共用;并在绘制前过滤字体不支持的字符,避免 next/og 把文字发到 Google Fonts 去补字。
+- [x] **Decal Splatter 的 canonical/hreflang 指向 404**(`decal-splatter` vs 路由 `decal_splatter`)— 已修正。
 - [x] 没有 `BreadcrumbList` 结构化数据 — 已在博客详情页加上 `Home > Blog > 文章标题` 的 `BreadcrumbList`(`app/[locale]/blog/[id]/page.tsx`)。
 
 ---

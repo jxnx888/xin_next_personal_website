@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import ContactClient from './ContactClient';
 import type { Locale } from '@/i18n/config';
+import { ogCardUrl, pageMetadata } from '@/lib/seo/pageMetadata';
 
 export async function generateMetadata({
   params,
@@ -10,15 +11,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  return {
-    title: `${t('CONTACT')} | ${t('MY_NAME')}`,
+  const title = `${t('CONTACT')} | ${t('MY_NAME')}`;
+  return pageMetadata({
+    locale,
+    path: '/contact',
+    title,
     description: t('CONTACT_META_DESCRIPTION'),
-    alternates: {
-      canonical: `/${locale}/contact`,
-      languages: { 'x-default': '/en/contact', en: '/en/contact', zh: '/zh/contact' },
-    },
-    openGraph: { url: `/${locale}/contact` },
-  };
+    siteName: t('MY_NAME'),
+    image: { url: ogCardUrl(locale, 'contact'), alt: title },
+  });
 }
 
 export default async function ContactPage({
